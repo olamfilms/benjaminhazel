@@ -34,7 +34,7 @@ export const films: LinkItem[] = [
   {
     label: "The Private Forest",
     note: "Why is so much of Vancouver Island private forest land?",
-    // PLACEHOLDER: href, once there's somewhere to watch it.
+    href: "/blog/the-private-forest",
   },
   {
     label: "The Roundtable",
