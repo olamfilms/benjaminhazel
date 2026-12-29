@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Woodshed</title>
+<meta name="claude:search" content="Bluegrass practice app for flatpicking guitar. Plays a backing band of guitar, upright bass and mandolin chop with adjustable speed, key and looping, while chord chart and guitar tab scroll in time. Similar to Strum Machine and Guitar Pro. Bright blue screen with a yellow playhead.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d4fd7">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Woodshed">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Slab;src:url(fonts/slab.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(fonts/figtree.woff2) format('woff2')}
+:root{color-scheme:light dark;--blue:light-dark(#1d4fd7,#15338c);--deep:light-dark(#163da8,#0e2466);--paper:light-dark(#fff,#0c1433);--ink:light-dark(#10183a,#eef2ff);
+--soft:light-dark(#5a6488,#a3aed6);--line:light-dark(#c3cbe4,#34437c);--sun:#ffd43b;--hot:light-dark(#d8341c,#ff7a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:var(--blue);color:#fff;font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:6px 8px 2px 16px}
+#pick{flex:1;text-align:left;padding:0}#title{font:400 25px/1.1 Slab,Georgia,serif;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sub{font-size:14px;opacity:.9}.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}.ico svg{width:24px}
+#now{display:flex;align-items:center;gap:14px;padding:4px 16px 8px}#dia{width:62px;height:70px;flex:none}
+#cur{font:400 54px/1 Slab,Georgia,serif;min-width:88px;color:var(--sun)}#nxt{font-size:15px;opacity:.95}#nxt b{font-size:21px;display:block;line-height:1.15}
+#count{margin-left:auto;font:400 40px/1 Slab,serif;color:var(--sun)}
+#chart{overflow-y:auto;background:var(--deep);padding:4px 12px 12px;scroll-behavior:smooth}
+#chart h2{font-size:14px;font-weight:600;margin:10px 0 5px;display:flex;justify-content:space-between}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.bar{background:rgb(255 255 255/.13);border-radius:8px;min-height:46px;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:space-around;padding:0 4px;color:#fff}
+.bar.two{font-size:16px}.bar.on{background:var(--sun);color:#10183a}.bar.lp{box-shadow:inset 0 -5px 0 #fff}.looped .bar:not(.lp){opacity:.4}
+</style>
+<div id="app">
+<header><button id="pick" aria-label="Choose a song"><span id="title"></span><span id="sub"></span></button>
+<button class="ico" id="bLib" aria-label="Songs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h10M4 18h7M18 5v11"/><circle cx="16" cy="17" r="2.5"/></svg></button>
+<button class="ico" id="bMix" aria-label="Sound and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4v5m0 4v7M12 4v9m0 4v3M18 4v3m0 4v9M4 11h4M10 15h4M16 9h4"/></svg></button></header>
+<section id="now"><div id="dia"></div><div id="cur"></div><div id="nxt"></div><div id="count" aria-live="off"></div></section>
+<section id="chart" aria-label="Chord chart"></section>
+<style>
+#lane{background:var(--paper);color:var(--ink);position:relative}#tab{display:block;width:100%;height:clamp(178px,29dvh,240px);touch-action:pan-y}
+#lt{display:flex;align-items:center;gap:6px;padding:2px 8px 0 12px;font-size:14px;color:var(--soft)}#lt span{flex:1}
+.seg{display:flex;background:light-dark(#e6ebfa,#1b2858);border-radius:10px;padding:3px}.seg button{min-height:38px;padding:0 12px;border-radius:8px;font-weight:600;font-size:14px;color:var(--ink)}.seg [aria-pressed=true]{background:var(--blue);color:#fff}
+.z{width:40px;min-height:44px;font-size:22px;font-weight:600;color:var(--ink)}
+</style>
+<section id="lane"><div id="lt"><div class="seg" id="view"><button data-v="melody">Melody</button><button data-v="backup">Backup</button></div><span id="ltxt"></span><button class="z" id="zo" aria-label="Zoom out">−</button><button class="z" id="zi" aria-label="Zoom in">+</button></div>
+<canvas id="tab" role="img" aria-label="Scrolling guitar tab"></canvas></section>
+<style>
+#bar{background:var(--blue);padding:8px 12px 10px}#spd{display:flex;align-items:center;gap:4px}#spd input{flex:1;accent-color:var(--sun);height:44px}#bpm{width:82px;text-align:center;font-weight:700;font-size:20px;line-height:1.05}#bpm small{display:block;font-size:13px;font-weight:500}
+.st{width:44px;font-size:26px;font-weight:600}
+#tr{display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;gap:6px;align-items:center}#tr button{border-radius:12px;font-size:14px;font-weight:600;min-height:54px;background:rgb(255 255 255/.13);line-height:1.15;padding:4px 2px}#tr button b{display:block;font-size:17px}
+#tr #play{background:var(--sun);color:#10183a;border-radius:50%;width:72px;height:72px;margin:auto;display:grid;place-items:center}#play svg{width:32px}#tr button[aria-pressed=true]{background:#fff;color:#163da8}
+@media (orientation:landscape) and (max-height:560px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,38%) minmax(0,1fr)}header{grid-column:1}#now{grid-column:2;grid-row:1;padding:2px 16px}#dia{height:50px;width:44px}#cur{font-size:36px}#chart{grid-column:1;grid-row:2/4}#lane{grid-column:2;grid-row:2;display:flex;flex-direction:column}#tab{flex:1;height:0}#bar{grid-column:2;grid-row:3;display:flex;gap:8px;padding:4px 8px}#spd{flex:1}#bpm{width:64px}.st{width:32px}#tr{flex:1.4;grid-template-columns:1fr 1fr 52px 1fr 1fr}#tr button{min-height:46px;font-size:13px}#tr button b{font-size:14px}#tr #play{width:48px;height:48px;min-height:48px}#play svg{width:22px}}
+@media (min-width:800px) and (min-height:561px){#chart .row{grid-template-columns:repeat(8,minmax(0,1fr))}#tr{max-width:620px;margin:auto}#tab{height:260px}}
+</style>
+<section id="bar"><div id="spd"><button class="st" id="sm" aria-label="Slower">−</button><input type="range" id="tempo" min="25" max="160" aria-label="Speed"><button class="st" id="sp" aria-label="Faster">+</button><div id="bpm"></div></div>
+<div id="tr"><button id="bStart">Back to<b>start</b></button><button id="bLoop" aria-pressed="false">Loop<b id="lv">Off</b></button><button id="play" aria-label="Play"></button><button id="bKey">Key<b id="kv"></b></button><button id="bRamp" aria-pressed="false">Step up<b id="rv">Off</b></button></div></section>
+</div>
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:min(560px,100%);max-width:100%;max-height:92dvh;background:var(--paper);color:var(--ink);border-radius:20px 20px 0 0;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(5 10 35/.6)}dialog>div{padding:16px 18px calc(22px + env(safe-area-inset-bottom))}
+dialog h2{font:400 24px/1.1 Slab,serif;margin:0;flex:1}.hd{display:flex;align-items:center;margin-bottom:10px}.hd button{font-weight:700;padding:0 10px;color:light-dark(#1d4fd7,#9db6ff)}
+dialog p{margin:6px 0 12px;color:var(--soft);font-size:15px}dialog h3{font-size:16px;margin:18px 0 6px}
+.big{width:100%;min-height:50px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;margin-top:8px}.big.alt{background:light-dark(#e6ebfa,#1b2858);color:var(--ink)}.big.bad{background:none;color:var(--hot)}
+input[type=text],input[type=search],textarea{width:100%;border:2px solid var(--line);border-radius:12px;background:transparent;padding:11px 12px;font-size:16px}textarea{height:34dvh;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto}
+.song{display:block;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}.song b{font-size:18px;display:block}.song span{color:var(--soft);font-size:14px}.song.sel b{color:light-dark(#1d4fd7,#9db6ff)}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.keys button,.sh button{border-radius:10px;background:light-dark(#e6ebfa,#1b2858);font-weight:700}.keys .on,.sh .on{background:var(--blue);color:#fff}.sh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sh small{display:block;font-weight:500}
+.sl{display:grid;grid-template-columns:104px 1fr;align-items:center;min-height:46px}.sl input{accent-color:#1d4fd7;height:44px}.ck{display:flex;align-items:center;gap:12px;min-height:46px}.ck input{width:22px;height:22px;accent-color:#1d4fd7}
+.err{color:var(--hot)!important;font-weight:600}#toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);background:#10183a;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;width:max-content;max-width:88%;z-index:9;text-align:center}
+</style>
+<dialog id="dLib"><div><div class="hd"><h2>Songs</h2><button data-x>Done</button></div><button class="big" id="bAdd">Add a song</button><p></p><input type="search" id="find" placeholder="Find a song" aria-label="Find a song"><div id="list"></div><button class="big alt" id="bBack">Copy a backup of my songs</button></div></dialog>
+<dialog id="dAdd"><div><div class="hd"><h2 id="addT">Add a song</h2><button data-x>Cancel</button></div>
+<div id="ask"><h3>1. Ask Claude for it</h3><p>Type the name, copy the request, and paste it into any Claude chat.</p><input type="text" id="want" placeholder="Whiskey Before Breakfast" aria-label="Song name"><button class="big alt" id="bAsk">Copy the request</button><h3>2. Paste what Claude sends back</h3></div>
+<textarea id="src" aria-label="Song text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="title: ..."></textarea><p id="msg" role="status"></p><button class="big" id="bSave">Save song</button><button class="big bad" id="bDel" hidden></button></div></dialog>
+<dialog id="dKey"><div><div class="hd"><h2>Key</h2><button data-x>Done</button></div><p id="keyNote"></p><div class="keys" id="keys"></div><h3>Chord shapes</h3><div class="sh" id="shs"></div></div></dialog>
+<dialog id="dMix"><div><div class="hd"><h2>Sound</h2><button data-x>Done</button></div><div id="sls"></div>
+<label class="ck"><input type="checkbox" id="oCount"> Count in before playing</label><label class="ck"><input type="checkbox" id="oRuns"> Bass runs between chords</label>
+<h3>This song</h3><p id="about"></p><button class="big alt" id="bEdit">Edit song</button>
+<p style="margin-top:18px;font-size:13px">Guitar samples: tonejs-instruments (CC BY 3.0). Bass samples: Musyng Kite soundfont (CC BY-SA 3.0). Both trimmed and levelled.</p></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="songs.js"></script><script src="music.js"></script><script src="audio.js"></script><script src="app.js"></script>
+</body></html>

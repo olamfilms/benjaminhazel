@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
+  // Woodshed is a standalone practice app in public/woodshed.
+  async redirects() {
+    return [{ source: "/woodshed", destination: "/woodshed/index.html", permanent: false }];
+  },
 };
 
 /*
